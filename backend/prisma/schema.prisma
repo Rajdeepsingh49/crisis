@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id            String   @id @default(uuid())
+  title         String
+  category      String
+  priority      String   // Critical, High, Medium, Low
+  status        String   // Active, Monitoring, Resolved
+  searchCount   Int      @default(0)
+  confidence    Float
+  affectedStates String  // Stored as JSON string for SQLite simplicity
+  claimCount    Int      @default(0)
+  trendVelocity Int      @default(0)
+  firstDetected DateTime @default(now())
+  lastUpdated   DateTime @updatedAt
+  description   String?
+  claims        Claim[]
+}
+
+model Claim {
+  id          String   @id @default(uuid())
+  text        String
+  status      String   // Active, Monitoring, Resolved
+  confidence  Float
+  location    String
+  category    String
+  source      String
+  verifiedBy  String?
+  searchCount Int      @default(0)
+  timestamp   DateTime @default(now())
+  
+  topicId     String
+  topic       Topic    @relation(fields: [topicId], references: [id])
+}
+
+model DailyMetric {
+  id            String   @id @default(uuid())
+  date          DateTime
+  verifications Int
+  falseClaims   Int
+  responses     Int
+}
+
+model StateStat {
+  id         String @id @default(uuid())
+  state      String @unique
+  claimCount Int
+  trend      Int
+  // Sparkline data stored as JSON string
+  sparkline  String 
+}
+
+model ResponseMetric {
+  id             String @id @default(uuid())
+  smsSent        Int
+  socialPosts    Int
+  emailCampaigns Int
+  pressReleases  Int
+  totalReach     Int
+  engagementRate Float
+  updatedAt      DateTime @updatedAt
+}
