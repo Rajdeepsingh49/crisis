@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useAI } from '../context/AIContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { Modal } from '../components/Modal';
 import { formatNumber, formatTrend, formatPercent, formatRelativeTime } from '../utils/helpers';
-import { TrendingUp, TrendingDown, MapPin, Send, Share2, Eye, AlertTriangle } from 'lucide-react';
+import { TrendingUp, TrendingDown, MapPin, Send, Share2, Eye, AlertTriangle, Zap, ShieldCheck } from 'lucide-react';
 
 const Home = () => {
     const { topics, overviewStats, loading, error } = useData();
+    const { generatePlan, verifyClaim } = useAI();
     const [selectedTopic, setSelectedTopic] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [modalType, setModalType] = useState('');
@@ -134,16 +136,16 @@ const Home = () => {
                         <div className="space-y-3">
                             {/* Header */}
                             <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-2xl font-bold text-text-tertiary dark:text-dark-text-tertiary">
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                        <span className="text-xl font-bold text-text-tertiary dark:text-dark-text-tertiary">
                                             #{index + 1}
                                         </span>
                                         <Badge type="priority" value={topic.priority} />
                                         <Badge type="status" value={topic.status} />
                                     </div>
-                                    <h3 className="text-lg font-semibold mb-1">{topic.title}</h3>
-                                    <p className="text-sm text-text-secondary dark:text-dark-text-secondary">
+                                    <h3 className="text-base font-semibold mb-1 line-clamp-2" title={topic.title}>{topic.title}</h3>
+                                    <p className="text-xs text-text-secondary dark:text-dark-text-secondary line-clamp-2" title={topic.description}>
                                         {topic.description}
                                     </p>
                                 </div>
@@ -212,14 +214,33 @@ const Home = () => {
                             </div>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-2 pt-2 border-t border-border dark:border-dark-border">
+                            <div className="mt-3 pt-3 border-t border-border dark:border-dark-border flex gap-2 justify-between">
                                 <Button
                                     variant="primary"
                                     size="sm"
+                                    className="flex-1 text-xs px-2 bg-gradient-to-r from-status-low to-status-monitoring border-none text-white shadow-md hover:shadow-lg hover:scale-105 transition-all"
+                                    onClick={() => generatePlan(topic)}
+                                >
+                                    <Zap size={14} className="mr-1 fill-current" />
+                                    Auto
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    className="flex-1 text-xs px-2"
+                                    onClick={() => verifyClaim(topic.title)}
+                                >
+                                    <ShieldCheck size={14} className="mr-1" />
+                                    Verify
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    className="flex-1 text-xs px-2"
                                     onClick={() => handleAction(topic, 'SMS Alert')}
                                 >
-                                    <Send size={16} className="mr-1" />
-                                    Send SMS
+                                    <Send size={14} className="mr-1" />
+                                    SMS
                                 </Button>
                                 <Button
                                     variant="secondary"
