@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LayoutDashboard, MessageSquare, Database, BarChart2, ShieldAlert, Menu, X, Sun, Moon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from './Button';
+import { CrisisCopilot } from './CrisisCopilot';
 
 export const Layout = () => {
     const { isDark, toggleTheme } = useTheme();
@@ -41,7 +42,7 @@ export const Layout = () => {
                 className={`
                     fixed lg:sticky top-0 left-0 z-50 h-screen
                     bg-surface dark:bg-dark-surface border-r border-border dark:border-dark-border
-                    transition-all duration-300 ease-in-out
+                    transition-all duration-300 ease-in-out overflow-x-hidden
                     ${isSidebarCollapsed ? 'w-20' : 'w-64'}
                     ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
                 `}
@@ -54,13 +55,10 @@ export const Layout = () => {
                                 <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-status-low to-status-monitoring bg-clip-text text-transparent">
                                     CrisisGuard
                                 </h1>
-                                <span className="text-xs font-medium text-text-tertiary dark:text-dark-text-tertiary">
-                                    Dashboard v2.0
-                                </span>
                             </div>
                         )}
                         {isSidebarCollapsed && (
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-status-low to-status-monitoring" />
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-status-low to-status-monitoring flex-shrink-0" />
                         )}
 
                         <button
@@ -79,18 +77,18 @@ export const Layout = () => {
                     </div>
 
                     {/* Navigation */}
-                    <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+                    <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar overflow-x-hidden">
                         {navItems.map((item) => (
                             <NavLink
                                 key={item.to}
                                 to={item.to}
                                 className={({ isActive }) =>
-                                    `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative
+                                    `flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 group relative
                                     ${isActive
                                         ? 'bg-status-low/10 text-status-low font-semibold shadow-sm'
                                         : 'text-text-secondary dark:text-dark-text-secondary hover:bg-border/50 dark:hover:bg-dark-border/50 hover:text-text-primary dark:hover:text-dark-text-primary'
                                     }
-                                    ${isSidebarCollapsed ? 'justify-center' : ''}
+                                    ${isSidebarCollapsed ? 'justify-center' : 'gap-3'}
                                 `}
                                 title={isSidebarCollapsed ? item.label : undefined}
                             >
@@ -99,12 +97,12 @@ export const Layout = () => {
                                         <item.icon
                                             size={22}
                                             className={`
-                                                transition-transform duration-200 
+                                                transition-transform duration-200 flex-shrink-0
                                                 ${isActive ? 'scale-110' : 'group-hover:scale-110'}
                                             `}
                                         />
                                         {!isSidebarCollapsed && (
-                                            <span className="truncate">{item.label}</span>
+                                            <span className="truncate">{item.label === 'Response Tools' ? 'Response' : item.label}</span>
                                         )}
                                         {isActive && !isSidebarCollapsed && (
                                             <div className="absolute right-2 w-1.5 h-1.5 rounded-full bg-status-low" />
@@ -120,18 +118,18 @@ export const Layout = () => {
                         <button
                             onClick={toggleTheme}
                             className={`
-                                w-full flex items-center gap-3 px-3 py-2.5 rounded-lg
+                                w-full flex items-center px-3 py-2.5 rounded-lg
                                 text-text-secondary dark:text-dark-text-secondary
                                 hover:bg-border/50 dark:hover:bg-dark-border/50
                                 transition-all duration-200 group
-                                ${isSidebarCollapsed ? 'justify-center' : ''}
+                                ${isSidebarCollapsed ? 'justify-center' : 'gap-3'}
                             `}
                             title={isSidebarCollapsed ? (isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode') : undefined}
                         >
                             {isDark ? (
-                                <Sun size={20} className="group-hover:rotate-90 transition-transform duration-500 text-status-medium" />
+                                <Sun size={20} className="group-hover:rotate-90 transition-transform duration-500 text-status-medium flex-shrink-0" />
                             ) : (
-                                <Moon size={20} className="group-hover:-rotate-12 transition-transform duration-300 text-status-monitoring" />
+                                <Moon size={20} className="group-hover:-rotate-12 transition-transform duration-300 text-status-monitoring flex-shrink-0" />
                             )}
                             {!isSidebarCollapsed && (
                                 <span className="font-medium">
@@ -163,6 +161,8 @@ export const Layout = () => {
                     <Outlet />
                 </div>
             </main>
+
+            <CrisisCopilot />
         </div>
     );
 };

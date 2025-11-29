@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -8,9 +9,25 @@ import { Spinner } from '../components/Spinner';
 
 const ResponseTools = () => {
     const { indianStates = [], loading, error } = useData();
+    const location = useLocation();
     const [activeTab, setActiveTab] = useState('sms');
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmAction, setConfirmAction] = useState('');
+
+    // Pre-fill from AI Plan
+    useEffect(() => {
+        if (location.state?.actionType && location.state?.data) {
+            const { actionType, data } = location.state;
+            if (actionType === 'sms') {
+                setActiveTab('sms');
+                setSmsMessage(data.message || '');
+                // Try to map audience if possible, or default to all
+            } else if (actionType === 'social') {
+                setActiveTab('social');
+                setSocialCaption(data.caption || '');
+            }
+        }
+    }, [location.state]);
 
     if (loading) {
         return (
@@ -113,7 +130,7 @@ const ResponseTools = () => {
 
             {/* Tab Navigation */}
             <Card className="p-2">
-                <div className="flex gap-1 overflow-x-auto">
+                <div className="flex gap-1 flex-wrap">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}

@@ -8,6 +8,7 @@ import dashboardRoutes from './routes/dashboard.routes.js';
 import topicRoutes from './routes/topic.routes.js';
 import claimRoutes from './routes/claim.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
+import aiRoutes from './routes/ai.routes.js';
 
 const app = express();
 const prisma = new PrismaClient();
@@ -23,6 +24,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/topics', topicRoutes);
 app.use('/api/claims', claimRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
